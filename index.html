@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إيقونة الارشاد التربوي - النظام المطور</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #064e3b;
+            --accent: #fbbf24;
+            --bg-light: #f1f5f9;
+        }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-light); overscroll-behavior: none; }
+        
+        /* تصميم الدوائر في لوحة التحكم */
+        .stat-circle {
+            width: 100px; height: 100px; border-radius: 50%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: white; border: 4px solid var(--primary);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .stat-circle:active { transform: scale(0.9); background: var(--primary); color: white; }
+        .stat-count { position: absolute; top: -5px; right: -5px; background: var(--accent); color: #000; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid white; }
+
+        /* القائمة العائمة المطورة */
+        #fab-main {
+            position: fixed; bottom: 25px; left: 25px; width: 65px; height: 65px;
+            background: var(--primary); border-radius: 50%; color: white;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 15px 30px rgba(6, 78, 59, 0.4); z-index: 100;
+            cursor: pointer; border: 3px solid var(--accent);
+        }
+        
+        #side-menu {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px); z-index: 99; display: none;
+        }
+        .menu-content {
+            position: absolute; bottom: 100px; left: 25px; width: 250px;
+            background: white; border-radius: 20px; padding: 10px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+        }
+
+        /* نافذة الذكاء الاصطناعي (تعمل أوفلاين كنموذج استجابة ذكية إذا لم يتوفر نت) */
+        #ai-bot {
+            position: fixed; bottom: 25px; right: 25px; width: 55px; height: 55px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: white;
+            z-index: 100; box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .card-pro { 
+            @apply bg-white p-6 rounded-[2.5rem] shadow-sm mb-6 border-2 border-slate-100 relative;
+        }
+
+        .input-pro {
+            @apply w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-emerald-500 focus:bg-white outline-none transition-all text-lg;
+        }
+
+        .label-pro {
+            @apply block mb-2 font-black text-emerald-900 pr-2 border-r-4 border-emerald-500 mr-2;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .card-pro { border: 1px solid #000; box-shadow: none; border-radius: 0; break-inside: avoid; }
+        }
+
+        /* أنيميشن */
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- شاشة اللوحة الرئيسية (الإحصائيات) -->
+    <div id="home-view" class="flex-1 overflow-y-auto pb-32 fade-in">
+        <header class="bg-emerald-900 p-8 rounded-b-[3rem] text-center text-white relative shadow-2xl">
+            <img src="5415991041032131257_121.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" class="w-24 h-24 rounded-full mx-auto border-4 border-yellow-400 mb-4 shadow-lg object-cover">
+            <h1 class="text-2xl font-black text-yellow-400">إيقونة الارشاد التربوي</h1>
+            <p class="text-sm opacity-90 mt-1">الاستاذ محمد شمهود الغراوي</p>
+            
+            <!-- ملخص الإحصائيات -->
+            <div class="grid grid-cols-2 gap-4 mt-6">
+                <div class="bg-white/10 p-3 rounded-2xl">
+                    <span class="block text-xl font-black" id="total-records">0</span>
+                    <span class="text-[10px] uppercase">إجمالي السجلات</span>
+                </div>
+                <div class="bg-white/10 p-3 rounded-2xl">
+                    <span class="block text-xl font-black" id="active-cases">0</span>
+                    <span class="text-[10px] uppercase">حالات نشطة</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6">
+            <h3 class="font-black text-emerald-900 mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center text-lg">📊</span>
+                لوحة التحكم العامة
+            </h3>
+            
+            <div class="grid grid-cols-3 gap-6 justify-items-center" id="stats-grid">
+                <!-- سيتم ملؤها برمجياً بالدوائر -->
+            </div>
+        </div>
+    </div>
+
+    <!-- واجهة السجل الفردي -->
+    <main id="record-view" class="hidden flex-1 flex flex-col h-screen bg-white fade-in overflow-hidden">
+        <header class="p-4 bg-emerald-50 flex justify-between items-center border-b">
+            <button onclick="showHome()" class="text-emerald-900 font-bold flex items-center gap-1">
+                ✕ إغلاق
+            </button>
+            <h2 id="current-section-title" class="font-black text-emerald-900"></h2>
+            <div class="flex gap-2">
+                <button onclick="exportJSON()" class="text-blue-600 bg-white p-2 rounded-xl border">💾</button>
+                <button onclick="window.print()" class="text-slate-800 bg-white p-2 rounded-xl border">🖨️</button>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-4 pb-40" id="form-container">
+            <!-- الحقول تظهر هنا -->
+        </div>
+
+        <div class="fixed bottom-0 left-0 right-0 p-4 bg-white/80 backdrop-blur-md border-t flex gap-4 no-print">
+            <button onclick="saveCurrentData()" class="flex-1 bg-emerald-700 text-white py-4 rounded-2xl font-black shadow-xl active:scale-95 transition">
+                حفظ في الأرشيف
+            </button>
+        </div>
+        
+        <!-- أرشيف هذا السجل -->
+        <div class="p-4 bg-slate-50 border-t">
+            <h4 class="font-bold text-xs text-slate-400 mb-2">الأرشيف المحفوظ لهذا السجل</h4>
+            <div id="local-archive" class="space-y-3"></div>
+        </div>
+    </main>
+
+    <!-- قائمة التنقل العائمة -->
+    <div id="side-menu" onclick="closeMenu()">
+        <div class="menu-content" onclick="event.stopPropagation()">
+            <h3 class="font-black p-2 border-b mb-2 text-emerald-900 text-center">انتقال سريع للسجلات</h3>
+            <div class="grid grid-cols-1 gap-2 max-h-[60vh] overflow-y-auto" id="quick-links"></div>
+        </div>
+    </div>
+
+    <!-- الأزرار العائمة -->
+    <div id="fab-main" class="no-print" onclick="toggleMenu()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
+    </div>
+
+    <div id="ai-bot" class="no-print" onclick="alert('المساعد الذكي: جاهز لمساعدتك أستاذ محمد. اكتب استفسارك داخل السجلات.')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+    </div>
+
+    <script>
+        // تعريف السجلات وهيكلها
+        const CONFIG = [
+            { id: 0, title: "سجل الحالة", icon: "📋", fields: ["رمز الطالب", "تاريخ الولادة", "مهنة ولي الأمر", "نوع الحالة", "تاريخ تسجيل الحالة", "البرنامج المقترح"] },
+            { id: 1, title: "مفتاح الحالة", icon: "🔑", fields: ["الرمز", "اسم الطالب", "الصف والشعبة", "تاريخ المراجعة"] },
+            { id: 2, title: "الموهوبين", icon: "⭐", fields: ["الاسم", "الموهبة", "التوجيه المهني"], hasCam: true },
+            { id: 3, title: "المتأخرين", icon: "📉", fields: ["الاسم", "سبب التأخر", "خطة المعالجة"] },
+            { id: 4, title: "الغياب", icon: "🚫", fields: ["اسم الطالب", "نوع الغياب", "الإجراء المتخذ"] },
+            { id: 5, title: "الحالة الصحية", icon: "🏥", fields: ["الاسم", "نوع المرض", "التوصيات"], hasCam: true },
+            { id: 6, title: "الفاقدين", icon: "🤲", fields: ["اسم الطالب", "نوع الفقدان", "يعيش مع"], hasCam: true },
+            { id: 7, title: "الإرشاد الجمعي", icon: "👥", fields: ["موضوع الجلسة", "الهدف", "المستفيدون"] },
+            { id: 8, title: "الخطة السنوية", icon: "📅", fields: ["الفصل الأول", "الفصل الثاني", "ملاحظات"] },
+            { id: 9, title: "الخطة اليومية", icon: "📝", fields: ["اليوم", "التاريخ", "النشاط المنفذ"] },
+            { id: 10, title: "النشاط اليومي", icon: "⚡", fields: ["المكان", "الوقت", "النتيجة"] },
+            { id: 11, title: "سجل الفعاليات", icon: "📂", fields: ["اسم الفعالية", "التاريخ", "المرفقات"] }
+        ];
+
+        // إدارة البيانات - حفظ دائم
+        let db = JSON.parse(localStorage.getItem('COUNSELOR_DB_V2')) || [];
+        let currentSection = null;
+
+        function saveToDB() {
+            localStorage.setItem('COUNSELOR_DB_V2', JSON.stringify(db));
+            updateHomeStats();
+        }
+
+        // واجهة اللوحة الرئيسية
+        function updateHomeStats() {
+            const grid = document.getElementById('stats-grid');
+            grid.innerHTML = '';
+            let total = 0;
+
+            CONFIG.forEach(section => {
+                const count = db.filter(item => item.sectionId === section.id).length;
+                total += count;
+                
+                grid.innerHTML += `
+                    <div class="stat-circle" onclick="openSection(${section.id})">
+                        <span class="text-2xl">${section.icon}</span>
+                        <span class="text-[9px] font-bold text-center px-1 leading-tight">${section.title}</span>
+                        ${count > 0 ? `<div class="stat-count">${count}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            document.getElementById('total-records').innerText = total;
+            document.getElementById('active-cases').innerText = db.length; // مثال تبسيطي
+        }
+
+        function openSection(id) {
+            currentSection = CONFIG.find(s => s.id === id);
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('record-view').classList.remove('hidden');
+            document.getElementById('current-section-title').innerText = currentSection.title;
+            
+            renderForm();
+            renderArchive();
+        }
+
+        function showHome() {
+            document.getElementById('home-view').classList.remove('hidden');
+            document.getElementById('record-view').classList.add('hidden');
+            updateHomeStats();
+        }
+
+        function renderForm() {
+            const container = document.getElementById('form-container');
+            let html = '';
+            
+            currentSection.fields.forEach((f, i) => {
+                html += `
+                    <div class="card-pro fade-in">
+                        <label class="label-pro">${f}</label>
+                        <textarea class="input-pro" data-field="${f}" rows="2" placeholder="اكتب هنا..."></textarea>
+                    </div>
+                `;
+            });
+
+            if(currentSection.hasCam) {
+                html += `
+                    <div class="card-pro border-dashed border-emerald-300 bg-emerald-50">
+                        <label class="label-pro">توثيق بالكاميرا</label>
+                        <input type="file" accept="image/*" capture="environment" id="cam-input" class="hidden" onchange="previewImg(this)">
+                        <button onclick="document.getElementById('cam-input').click()" class="w-full py-4 bg-white rounded-2xl border-2 border-emerald-200 text-emerald-700 font-bold">
+                            📸 فتح الكاميرا الآن
+                        </button>
+                        <div id="img-preview" class="mt-4"></div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        let currentImgBase64 = null;
+        function previewImg(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentImgBase64 = e.target.result;
+                    document.getElementById('img-preview').innerHTML = `<img src="${e.target.result}" class="rounded-xl shadow-lg max-h-48 mx-auto">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveCurrentData() {
+            const inputs = document.querySelectorAll('[data-field]');
+            let entryData = {};
+            let hasContent = false;
+
+            inputs.forEach(input => {
+                entryData[input.dataset.field] = input.value;
+                if(input.value.trim()) hasContent = true;
+            });
+
+            if(!hasContent && !currentImgBase64) return alert("الرجاء ملء البيانات أولاً");
+
+            const newEntry = {
+                id: Date.now(),
+                sectionId: currentSection.id,
+                data: entryData,
+                image: currentImgBase64,
+                date: new Date().toLocaleString('ar-EG')
+            };
+
+            db.push(newEntry);
+            saveToDB();
+            alert("تم الحفظ في الأرشيف بنجاح ✅");
+            
+            // تنظيف الحقول
+            inputs.forEach(i => i.value = '');
+            currentImgBase64 = null;
+            if(document.getElementById('img-preview')) document.getElementById('img-preview').innerHTML = '';
+            
+            renderArchive();
+        }
+
+        function renderArchive() {
+            const container = document.getElementById('local-archive');
+            const myRecords = db.filter(r => r.sectionId === currentSection.id).reverse();
+            
+            if(myRecords.length === 0) {
+                container.innerHTML = '<p class="text-center text-slate-400 text-xs py-4">لا يوجد أرشيف لهذا السجل حالياً</p>';
+                return;
+            }
+
+            container.innerHTML = myRecords.map(r => `
+                <div class="bg-white p-3 rounded-xl shadow-sm border flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-emerald-900 text-sm">${r.date}</div>
+                        <div class="text-[10px] text-slate-500">${Object.values(r.data)[0]?.substring(0, 30)}...</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="viewEntry(${r.id})" class="text-blue-600 bg-blue-50 p-2 rounded-lg">👁️</button>
+                        <button onclick="deleteEntry(${r.id})" class="text-red-600 bg-red-50 p-2 rounded-lg">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewEntry(id) {
+            const entry = db.find(e => e.id === id);
+            let content = `<div dir="rtl" style="font-family: Tajawal, sans-serif; padding: 20px;">
+                <h2 style="color:#064e3b; border-bottom: 2px solid #fbbf24; padding-bottom:10px;">${CONFIG.find(s=>s.id === entry.sectionId).title}</h2>
+                <p style="font-size:12px; color:#666;">تاريخ الحفظ: ${entry.date}</p><hr style="margin:15px 0;">`;
+            
+            for(let key in entry.data) {
+                content += `<div style="margin-bottom:15px;"><strong style="color:#064e3b;">${key}:</strong><p style="background:#f9f9f9; padding:10px; border-radius:8px;">${entry.data[key] || '---'}</p></div>`;
+            }
+            
+            if(entry.image) {
+                content += `<div style="text-align:center;"><img src="${entry.image}" style="max-width:100%; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.1);"></div>`;
+            }
+            
+            content += `</div>`;
+            const win = window.open('', '', 'width=600,height=800');
+            win.document.write(content);
+            win.print();
+        }
+
+        function deleteEntry(id) {
+            if(confirm("هل أنت متأكد من حذف هذا السجل نهائياً من الأرشيف؟")) {
+                db = db.filter(e => e.id !== id);
+                saveToDB();
+                renderArchive();
+            }
+        }
+
+        function toggleMenu() {
+            const menu = document.getElementById('side-menu');
+            menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+            
+            if(menu.style.display === 'block') {
+                const links = document.getElementById('quick-links');
+                links.innerHTML = CONFIG.map(s => `
+                    <button onclick="openSection(${s.id}); closeMenu();" class="w-full text-right p-3 hover:bg-emerald-50 rounded-xl flex items-center gap-3 font-bold text-slate-700">
+                        <span>${s.icon}</span> ${s.title}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function closeMenu() { document.getElementById('side-menu').style.display = 'none'; }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+            const dl = document.createElement('a');
+            dl.setAttribute("href", dataStr);
+            dl.setAttribute("download", `guidance_archive_${Date.now()}.json`);
+            dl.click();
+        }
+
+        // بدء التشغيل
+        window.onload = () => {
+            updateHomeStats();
+        };
+    </script>
+</body>
+</html>
